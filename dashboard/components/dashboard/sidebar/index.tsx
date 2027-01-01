@@ -25,6 +25,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
@@ -132,8 +133,22 @@ function AddAddressDialog() {
 export function DashboardSidebar({ className, ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
   const { walletAddress, isConnected, disconnectWallet, additionalAddresses, removeAddress } = useWallet()
+  const { isMobile } = useSidebar()
   const [walletModalOpen, setWalletModalOpen] = React.useState(false)
+  const [accountMenuOpen, setAccountMenuOpen] = React.useState(false)
+  const [menuContainer, setMenuContainer] = React.useState<HTMLElement | undefined>(undefined)
   const [copied, setCopied] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!accountMenuOpen) return
+    if (!isMobile) {
+      setMenuContainer(undefined)
+      return
+    }
+    const sheet = (document.querySelector('[data-mobile="true"][data-sidebar="sidebar"]') ??
+      document.querySelector('[data-mobile="true"]')) as HTMLElement | null
+    setMenuContainer(sheet ?? undefined)
+  }, [accountMenuOpen, isMobile])
 
   const copyAddress = async () => {
     if (!walletAddress) return
@@ -228,7 +243,7 @@ export function DashboardSidebar({ className, ...props }: React.ComponentProps<t
             <SidebarMenu>
               <SidebarMenuItem>
                 {isConnected && walletAddress ? (
-                  <Popover>
+                  <Popover open={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
                     <PopoverTrigger className="flex gap-0.5 w-full group cursor-pointer">
                       <div className="shrink-0 flex size-14 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                         <CreditCardIcon className="size-8" />
@@ -250,12 +265,7 @@ export function DashboardSidebar({ className, ...props }: React.ComponentProps<t
                       side="bottom"
                       align="end"
                       sideOffset={4}
-                      container={
-                        typeof document !== "undefined"
-                          ? ((document.querySelector('[data-mobile="true"][data-sidebar="sidebar"]') ??
-                              document.querySelector('[data-mobile="true"]')) as HTMLElement | null) ?? undefined
-                          : undefined
-                      }
+                      container={menuContainer}
                     >
                       <div className="flex flex-col">
                         <button
