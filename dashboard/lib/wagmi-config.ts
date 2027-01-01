@@ -1,4 +1,4 @@
-import { http } from "wagmi"
+import { createStorage, http } from "wagmi"
 import { mainnet, sepolia } from "wagmi/chains"
 import { createWalletLinkConfig } from "@stability-nexus/walletlink"
 
@@ -9,4 +9,7 @@ export const config = createWalletLinkConfig({
     [sepolia.id]: http(),
   },
   ssr: true,
+  storage: createStorage({
+    storage: typeof window !== "undefined" ? window.localStorage : undefined,
+  }),
 })

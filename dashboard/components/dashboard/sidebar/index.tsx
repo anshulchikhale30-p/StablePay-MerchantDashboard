@@ -245,7 +245,18 @@ export function DashboardSidebar({ className, ...props }: React.ComponentProps<t
                         <DotsVerticalIcon className="ml-auto size-4" />
                       </div>
                     </PopoverTrigger>
-                    <PopoverContent className="w-56 p-0" side="bottom" align="end" sideOffset={4}>
+                    <PopoverContent
+                      className="w-56 p-0"
+                      side="bottom"
+                      align="end"
+                      sideOffset={4}
+                      container={
+                        typeof document !== "undefined"
+                          ? ((document.querySelector('[data-mobile="true"][data-sidebar="sidebar"]') ??
+                              document.querySelector('[data-mobile="true"]')) as HTMLElement | null) ?? undefined
+                          : undefined
+                      }
+                    >
                       <div className="flex flex-col">
                         <button
                           type="button"
