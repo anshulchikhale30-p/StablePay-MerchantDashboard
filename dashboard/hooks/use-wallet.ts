@@ -38,7 +38,7 @@ const useAdditionalAddressesStore = create<AdditionalAddressesState>((set) => ({
 }));
 
 export function useWallet() {
-    const { address, isConnected } = useAccount();
+    const { address, isConnected, isConnecting, isReconnecting } = useAccount();
     const { disconnect } = useDisconnect();
 
     const [walletAddress, setWalletAddress] = useState<string | null>(null);
@@ -86,6 +86,7 @@ export function useWallet() {
     return {
         walletAddress,
         isConnected,
+        isConnecting: isConnecting || isReconnecting,
         disconnectWallet,
         additionalAddresses,
         addAddress,

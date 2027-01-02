@@ -132,12 +132,16 @@ function AddAddressDialog() {
 
 export function DashboardSidebar({ className, ...props }: React.ComponentProps<typeof Sidebar>) {
   const pathname = usePathname()
-  const { walletAddress, isConnected, disconnectWallet, additionalAddresses, removeAddress } = useWallet()
-  const { isMobile } = useSidebar()
+  const { walletAddress, isConnected, isConnecting, disconnectWallet, additionalAddresses, removeAddress } = useWallet()
+  const { isMobile, openMobile } = useSidebar()
   const [walletModalOpen, setWalletModalOpen] = React.useState(false)
   const [accountMenuOpen, setAccountMenuOpen] = React.useState(false)
   const [menuContainer, setMenuContainer] = React.useState<HTMLElement | undefined>(undefined)
   const [copied, setCopied] = React.useState(false)
+
+  React.useEffect(() => {
+    if (!isConnected) setAccountMenuOpen(false)
+  }, [isConnected])
 
   React.useEffect(() => {
     if (!accountMenuOpen) return
@@ -148,7 +152,7 @@ export function DashboardSidebar({ className, ...props }: React.ComponentProps<t
     const sheet = (document.querySelector('[data-mobile="true"][data-sidebar="sidebar"]') ??
       document.querySelector('[data-mobile="true"]')) as HTMLElement | null
     setMenuContainer(sheet ?? undefined)
-  }, [accountMenuOpen, isMobile])
+  }, [accountMenuOpen, isMobile, openMobile])
 
   const copyAddress = async () => {
     if (!walletAddress) return
@@ -301,9 +305,9 @@ export function DashboardSidebar({ className, ...props }: React.ComponentProps<t
                     </div>
                     <div className="group/item pl-3 pr-1.5 pt-2 pb-1.5 flex-1 flex bg-sidebar-accent hover:bg-sidebar-accent-active/75 items-center rounded">
                       <div className="grid flex-1 text-left text-sm leading-tight">
-                        <span className="truncate text-xl font-display">Connect Wallet</span>
+                        <span className="truncate text-xl font-display">{isConnecting ? "Connecting" : "Connect Wallet"}</span>
                         <span className="truncate text-xs uppercase opacity-50 group-hover/item:opacity-100 font-mono">
-                          Not Connected
+                          {isConnecting ? "Check wallet" : "Not Connected"}
                         </span>
                       </div>
                     </div>
